@@ -191,7 +191,7 @@
             {{ task.detail }}
           </div>
           <div v-if="task.error" class="tm-item-error">
-            {{ task.error }}
+            {{ formatError(task.error) }}
           </div>
 
           <div class="tm-progress">
@@ -417,6 +417,19 @@ function formatElapsed(task: TransferTask): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
   return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function formatError(raw: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html")) {
+    const titleMatch = trimmed.match(/<title[^>]*>([^<]+)<\/title>/i);
+    if (titleMatch?.[1]) {
+      return `Gateway error: ${titleMatch[1].trim()}`;
+    }
+    return "Server/proxy returned an HTML error page (check reverse proxy timeout)";
+  }
+  return trimmed.length > 220 ? trimmed.slice(0, 220) + "…" : trimmed;
 }
 </script>
 

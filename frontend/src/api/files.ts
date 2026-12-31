@@ -256,19 +256,24 @@ export interface ExtractOptions {
 }
 
 export interface ExtractResult {
+  jobId?: string;
+  status: "running" | "completed" | "failed" | "cancelled";
   destination: string;
   filesExtracted: number;
   bytesExtracted: number;
   skipped: number;
+  currentFile?: string;
+  error?: string;
 }
 
 export async function extract(
   url: string,
   options: ExtractOptions = {},
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onProgress?: (progress: ExtractResult) => void
 ): Promise<ExtractResult> {
   url = removePrefix(url);
-  const res = await fetchURL(`/api/extract${url}`, {
+  const startRes = await fetchURL(`/api/extract${url}`, {
     method: "POST",
     signal,
     headers: {
@@ -276,7 +281,61 @@ export async function extract(
     },
     body: JSON.stringify(options),
   });
-  return (await res.json()) as ExtractResult;
+  let state = (await startRes.json()) as ExtractResult;
+  onProgress?.(state);
+
+  // Older synchronous response or instant completion
+  if (!state.jobId || state.status === "completed") {
+    return state;
+  }
+
+  const jobId = state.jobId;
+  const onAbort = () => {
+    fetchURL(`/api/extract-jobs/${encodeURIComponent(jobId)}`, {
+      method: "DELETE",
+    }).catch(() => {});
+  };
+  signal?.addEventListener("abort", onAbort, { once: true });
+
+  try {
+    while (state.status === "running") {
+      await new Promise<void>((resolve, reject) => {
+        const timer = window.setTimeout(resolve, 1200);
+        if (signal) {
+          if (signal.aborted) {
+            clearTimeout(timer);
+            reject(new DOMException("Aborted", "AbortError"));
+            return;
+          }
+          signal.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              reject(new DOMException("Aborted", "AbortError"));
+            },
+            { once: true }
+          );
+        }
+      });
+
+      const pollRes = await fetchURL(
+        `/api/extract-jobs/${encodeURIComponent(jobId)}`,
+        { signal }
+      );
+      state = (await pollRes.json()) as ExtractResult;
+      onProgress?.(state);
+    }
+
+    if (state.status === "failed") {
+      throw new Error(state.error || "Extraction failed");
+    }
+    if (state.status === "cancelled") {
+      throw new DOMException("Extraction cancelled", "AbortError");
+    }
+    return state;
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+  }
 }
 
 export interface DriveInfo {

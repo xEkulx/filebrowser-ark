@@ -130,7 +130,9 @@ function startExtract() {
       sourceDir,
       destDir: destPath,
       totalBytes: item.size || 0,
-      run: async (signal) => {
+      run: async (signal, update) => {
+        let lastBytes = 0;
+        let lastTime = Date.now();
         const res = await api.extract(
           item.url,
           {
@@ -138,7 +140,30 @@ function startExtract() {
             createSubfolder: sub,
             overwrite: ovw,
           },
-          signal
+          signal,
+          (progress) => {
+            const now = Date.now();
+            const dt = (now - lastTime) / 1000;
+            const speed =
+              dt > 0.2
+                ? Math.max(0, (progress.bytesExtracted - lastBytes) / dt)
+                : 0;
+            if (dt > 0.2) {
+              lastBytes = progress.bytesExtracted;
+              lastTime = now;
+            }
+            const extractedStr = filesize(progress.bytesExtracted || 0, {
+              standard: "jedec",
+              round: 1,
+            });
+            update({
+              transferredBytes: progress.bytesExtracted || 0,
+              ...(speed > 0 ? { speedBytesPerSec: speed } : {}),
+              detail: progress.currentFile
+                ? `Extracting ${progress.currentFile} (${extractedStr})`
+                : `Extracted ${extractedStr}...`,
+            });
+          }
         );
         const sizeStr = filesize(res.bytesExtracted || 0, {
           standard: "jedec",

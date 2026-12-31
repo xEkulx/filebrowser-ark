@@ -339,14 +339,35 @@ function extractSelectedInPane() {
       sourceDir: tabsStore.secondPanePath,
       destDir: destPath,
       totalBytes: item.size || 0,
-      run: async (signal) => {
+      run: async (signal, update) => {
+        let lastBytes = 0;
+        let lastTime = Date.now();
         const res = await api.extract(
           item.url,
           { destination: destPath, createSubfolder: true, overwrite: false },
-          signal
+          signal,
+          (progress) => {
+            const now = Date.now();
+            const dt = (now - lastTime) / 1000;
+            const speed =
+              dt > 0.2
+                ? Math.max(0, (progress.bytesExtracted - lastBytes) / dt)
+                : 0;
+            if (dt > 0.2) {
+              lastBytes = progress.bytesExtracted;
+              lastTime = now;
+            }
+            update({
+              transferredBytes: progress.bytesExtracted || 0,
+              ...(speed > 0 ? { speedBytesPerSec: speed } : {}),
+              detail: progress.currentFile
+                ? `Extracting ${progress.currentFile} (${formatBytes(progress.bytesExtracted)})`
+                : `Extracted ${formatBytes(progress.bytesExtracted)}...`,
+            });
+          }
         );
         tabsStore.reloadSecondPane();
-        return `Extracted ${res.filesExtracted} file(s) to ${res.destination}`;
+        return `Extracted ${res.filesExtracted} file(s) (${formatBytes(res.bytesExtracted)}) to ${res.destination}`;
       },
     });
   }

@@ -74,6 +74,8 @@ func NewHandler(
 	api.PathPrefix("/resources").Handler(monkey(resourcePutHandler, "/api/resources")).Methods("PUT")
 	api.PathPrefix("/resources").Handler(monkey(resourcePatchHandler(fileCache), "/api/resources")).Methods("PATCH")
 	api.PathPrefix("/extract").Handler(monkey(extractHandler, "/api/extract")).Methods("POST")
+	api.Handle("/extract-jobs/{id}", monkey(extractJobGetHandler, "")).Methods("GET")
+	api.Handle("/extract-jobs/{id}", monkey(extractJobCancelHandler, "")).Methods("DELETE")
 
 	api.PathPrefix("/tus").Handler(monkey(tusPostHandler(uploadCache), "/api/tus")).Methods("POST")
 	api.PathPrefix("/tus").Handler(monkey(tusHeadHandler(uploadCache), "/api/tus")).Methods("HEAD", "GET")

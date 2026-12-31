@@ -9,7 +9,7 @@ export const getTheme = (): UserTheme => {
 export const setTheme = (theme: UserTheme) => {
   const html = document.documentElement;
   if (!theme) {
-    html.className = getMediaPreference();
+    html.className = "jellyfin";
   } else {
     html.className = theme;
   }
@@ -18,7 +18,7 @@ export const setTheme = (theme: UserTheme) => {
 export const toggleTheme = (): void => {
   const activeTheme = getTheme();
   if (activeTheme === "light") {
-    setTheme("dark");
+    setTheme("jellyfin");
   } else {
     setTheme("light");
   }
@@ -42,7 +42,7 @@ export const getEditorTheme = (themeName: string) => {
   const themeKey = themeName.replace("ace/theme/", "");
   if (themesByName[themeKey] !== undefined) {
     return themeName;
-  } else if (getTheme() === "dark") {
+  } else if (getTheme() === "dark" || getTheme() === "jellyfin") {
     return "ace/theme/twilight";
   } else {
     return "ace/theme/chrome";

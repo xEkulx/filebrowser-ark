@@ -7,6 +7,25 @@ A hardened, Jellyfin-themed continuation of File Browser engineered for modern s
 
 ---
 
+## Screenshots & UI Preview
+
+### Jellyfin-Inspired Login Screen
+![Jellyfin-themed Login Screen](docs/screenshots/login.png)
+
+### Folder Tabs, Split-Screen Dual-Pane & Archive Selection
+![Dual-Pane and Folder Tabs](docs/screenshots/dual-pane.png)
+
+### Archive Extraction Modal (`.zip`, `.rar`, `.7z`, `.tar*`, `.gz`, `.bz2`, `.xz`, `.zst`)
+![Extract Archive Modal](docs/screenshots/extract-modal.png)
+
+### Bottom-Right Transfer Manager (Live Speed, Paths, Concurrency Control)
+![Bottom-Right Transfer Manager](docs/screenshots/transfer-manager.png)
+
+### Storage & System Resources Dashboard (Drives + Live Server RAM)
+![Storage and System Resources Dashboard](docs/screenshots/storage.png)
+
+---
+
 ## How FileBrowser Ark Advances Beyond Original File Browser
 
 Upstream File Browser was archived in 2026 and left several usability gaps and security concerns unaddressed. FileBrowser Ark builds directly on top of the codebase while remaining **100% database-compatible** with existing `filebrowser.db` installations:

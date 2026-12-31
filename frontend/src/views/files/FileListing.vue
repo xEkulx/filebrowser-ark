@@ -39,6 +39,25 @@
             show="move"
           />
           <action
+            v-if="headerButtons.openInTab"
+            icon="tab"
+            label="Open in New Tab"
+            @action="openSelectedInTab"
+          />
+          <action
+            v-if="headerButtons.openInTab"
+            icon="vertical_split"
+            label="Open in 2nd Pane"
+            @action="openSelectedInSecondPane"
+          />
+          <action
+            v-if="headerButtons.extract"
+            id="extract-button"
+            icon="unarchive"
+            label="Extract Archive"
+            show="extract"
+          />
+          <action
             v-if="headerButtons.delete"
             id="delete-button"
             icon="delete"
@@ -114,6 +133,12 @@
         icon="forward"
         :label="t('buttons.moveFile')"
         show="move"
+      />
+      <action
+        v-if="headerButtons.extract"
+        icon="unarchive"
+        label="Extract Archive"
+        show="extract"
       />
       <action
         v-if="headerButtons.delete"
@@ -289,6 +314,25 @@
             show="move"
           />
           <action
+            v-if="headerButtons.openInTab"
+            icon="tab"
+            label="Open in New Tab"
+            @action="openSelectedInTab"
+          />
+          <action
+            v-if="headerButtons.openInTab"
+            icon="vertical_split"
+            label="Open in 2nd Pane"
+            @action="openSelectedInSecondPane"
+          />
+          <action
+            v-if="headerButtons.extract"
+            id="extract-button"
+            icon="unarchive"
+            label="Extract Archive"
+            show="extract"
+          />
+          <action
             v-if="headerButtons.delete"
             id="delete-button"
             icon="delete"
@@ -344,6 +388,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useClipboardStore } from "@/stores/clipboard";
 import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
+import { useTabsStore } from "@/stores/tabs";
 
 import { users, files as api } from "@/api";
 import { enableExec } from "@/utils/constants";
@@ -368,6 +413,7 @@ import {
   watch,
 } from "vue";
 import { useRoute, onBeforeRouteUpdate } from "vue-router";
+import router from "@/router";
 import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import { removePrefix } from "@/api/utils";
@@ -474,6 +520,17 @@ const viewIcon = computed(() => {
     : icons[authStore.user.viewMode];
 });
 
+const ARCHIVE_RE =
+  /\.(zip|rar|7z|tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz|tar\.zst|tar\.lz4|tar\.br|gz|bz2|xz|zst)$/i;
+
+const hasSelectedArchives = computed(() => {
+  if (!fileStore.req?.items || fileStore.selectedCount === 0) return false;
+  return fileStore.selected.every((idx) => {
+    const item = fileStore.req!.items[idx];
+    return item && !item.isDir && ARCHIVE_RE.test(item.name);
+  });
+});
+
 const headerButtons = computed(() => {
   return {
     upload: authStore.user?.perm.create,
@@ -487,8 +544,29 @@ const headerButtons = computed(() => {
       authStore.user?.perm.download,
     move: fileStore.selectedCount > 0 && authStore.user?.perm.rename,
     copy: fileStore.selectedCount > 0 && authStore.user?.perm.create,
+    extract: hasSelectedArchives.value && authStore.user?.perm.create,
+    openInTab:
+      fileStore.selectedCount === 1 &&
+      Boolean(fileStore.req?.items?.[fileStore.selected[0]]?.isDir),
   };
 });
+
+const openSelectedInTab = () => {
+  if (fileStore.selectedCount !== 1 || !fileStore.req?.items) return;
+  const item = fileStore.req.items[fileStore.selected[0]];
+  if (!item || !item.isDir) return;
+  const tabsStore = useTabsStore();
+  const tab = tabsStore.openTab(item.url);
+  router.push({ path: tab.path });
+};
+
+const openSelectedInSecondPane = () => {
+  if (fileStore.selectedCount !== 1 || !fileStore.req?.items) return;
+  const item = fileStore.req.items[fileStore.selected[0]];
+  if (!item || !item.isDir) return;
+  const tabsStore = useTabsStore();
+  tabsStore.openInSecondPane(item.url);
+};
 
 const isMobile = computed(() => {
   return width.value <= 736;

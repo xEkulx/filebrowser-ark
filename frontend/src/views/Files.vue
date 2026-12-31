@@ -6,9 +6,19 @@
       showLogo
     />
 
+    <folder-tabs-bar v-if="fileStore.req?.isDir" />
     <breadcrumbs base="/files" />
     <errors v-if="error" :errorCode="error.status" />
-    <component v-else-if="currentView" :is="currentView"></component>
+    <div
+      v-else-if="currentView"
+      class="files-workspace"
+      :class="{ 'is-split': tabsStore.splitOpen && fileStore.req?.isDir }"
+    >
+      <div class="files-main-pane">
+        <component :is="currentView"></component>
+      </div>
+      <dual-pane v-if="tabsStore.splitOpen && fileStore.req?.isDir" />
+    </div>
     <div v-else>
       <h2 class="message delayed">
         <div class="spinner">
@@ -36,9 +46,12 @@ import { files as api } from "@/api";
 import { storeToRefs } from "pinia";
 import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
+import { useTabsStore } from "@/stores/tabs";
 
 import HeaderBar from "@/components/header/HeaderBar.vue";
 import Breadcrumbs from "@/components/Breadcrumbs.vue";
+import FolderTabsBar from "@/components/FolderTabsBar.vue";
+import DualPane from "@/components/DualPane.vue";
 import Errors from "@/views/Errors.vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
@@ -51,6 +64,7 @@ const Preview = defineAsyncComponent(() => import("@/views/files/Preview.vue"));
 
 const layoutStore = useLayoutStore();
 const fileStore = useFileStore();
+const tabsStore = useTabsStore();
 
 const { reload } = storeToRefs(fileStore);
 
@@ -87,6 +101,7 @@ const currentView = computed(() => {
 
 // Define hooks
 onMounted(() => {
+  tabsStore.syncActiveTab(route.path);
   fetchData();
   fileStore.isFiles = true;
   window.addEventListener("keydown", keyEvent);
@@ -106,6 +121,7 @@ onUnmounted(() => {
 });
 
 watch(route, () => {
+  tabsStore.syncActiveTab(route.path);
   fetchData();
 });
 watch(reload, (newValue) => {
@@ -182,3 +198,25 @@ const keyEvent = (event: KeyboardEvent) => {
   }
 };
 </script>
+
+<style scoped>
+.files-workspace {
+  display: block;
+}
+
+.files-workspace.is-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 42%);
+  align-items: start;
+}
+
+.files-main-pane {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .files-workspace.is-split {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

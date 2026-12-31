@@ -270,6 +270,7 @@
     "themes": {
       "default": "System default",
       "dark": "Dark",
+      "jellyfin": "Jellyfin",
       "light": "Light",
       "title": "Theme"
     },
@@ -297,7 +298,8 @@
     "preview": "Preview",
     "settings": "Settings",
     "signup": "Signup",
-    "siteSettings": "Site Settings"
+    "siteSettings": "Site Settings",
+    "storage": "Storage"
   },
   "success": {
     "linkCopied": "Link copied!"

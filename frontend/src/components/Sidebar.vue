@@ -16,6 +16,16 @@
         <span>{{ $t("sidebar.myFiles") }}</span>
       </button>
 
+      <button
+        class="action"
+        @click="toStorage"
+        aria-label="Storage & Drives"
+        title="Storage & Drives"
+      >
+        <i class="material-icons">storage</i>
+        <span>Storage</span>
+      </button>
+
       <div v-if="user.perm.create">
         <button
           @click="showHover('newDir')"
@@ -190,6 +200,10 @@ export default {
     },
     toRoot() {
       this.$router.push({ path: "/files" });
+      this.closeHovers();
+    },
+    toStorage() {
+      this.$router.push({ path: "/storage" });
       this.closeHovers();
     },
     toAccountSettings() {

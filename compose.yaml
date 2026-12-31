@@ -1,32 +1,23 @@
 services:
   filebrowser:
-    container_name: filebrowser
-    image: filebrowser/filebrowser:latest
-    networks:
-      - filebrowser
-    ports:
-      - 8000:80
-    volumes:
-      - filebrowser:/flux/vault
+    container_name: filebrowser-ark
+    build:
+      context: .
+      dockerfile: Dockerfile.build
+    image: filebrowser-ark:latest
+    restart: unless-stopped
     environment:
-      - FB_REDIS_CACHE_URL=redis://default:filebrowser@redis:6379 # Use rediss:// for ssl
-
-  redis:
-    container_name: redis
-    image: redis:latest
-    networks:
-      - filebrowser
-    command:
-      - sh
-      - -c
-      - |
-        cat > /tmp/users.acl <<EOF
-        user default on >filebrowser ~* +@all
-        EOF
-        redis-server --aclfile /tmp/users.acl
-
-networks:
-  filebrowser:
-
-volumes:
-  filebrowser:
+      - UID=1000
+      - GID=1000
+    # Bind to 127.0.0.1 by default so it is only reachable through your reverse proxy
+    # (Nginx, Caddy, Traefik). Change to "8080:80" if accessing directly on LAN.
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      # Replace these host paths with your existing FileBrowser data paths
+      # to migrate without losing any files, users, or settings.
+      - ./data/srv:/srv
+      - ./data/database:/database
+      - ./data/config:/config
+    security_opt:
+      - no-new-privileges:true

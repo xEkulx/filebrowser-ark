@@ -24,6 +24,10 @@ A hardened, Jellyfin-themed continuation of File Browser engineered for modern s
 ### Storage & System Resources Dashboard (Drives + Live Server RAM)
 ![Storage and System Resources Dashboard](docs/screenshots/storage.png)
 
+### One-Click Light Mode & Mobile Browser Support
+![Light Mode](docs/screenshots/light-mode.png)
+![Mobile Browser View](docs/screenshots/mobile-dark.png)
+
 ---
 
 ## How FileBrowser Ark Advances Beyond Original File Browser
@@ -37,7 +41,7 @@ Upstream File Browser was archived in 2026 and left several usability gaps and s
 | **Transfer Visibility** | Minimal upload-only bar; copies/moves had no queue UI | Floating bottom-right **Transfer Manager** tracking uploads, copies, moves, and extractions with live speed, ETA/elapsed time, source → destination directory, and cancel/clear controls |
 | **RAM / Concurrency Control** | Hardcoded 5 concurrent uploads | User-configurable **Max Concurrent Transfers (`1–10`, default `1`)** in Profile Settings to prevent RAM spikes on heavy transfers |
 | **Storage & Resource View** | Single-folder disk bar in sidebar | Dedicated **Storage** dashboard listing all mounted drives (free/used/total space, filesystem type) + live server RAM usage (admin-scoped to avoid leaking host mount layout) |
-| **Theme & UI** | Basic light/dark box UI | Redesigned **Jellyfin-inspired dark theme** (`#101010` obsidian surfaces, `#AA5CC3` → `#00A4DC` gradients, glassmorphic header, rounded cards) as default, with Dark & Light still selectable |
+| **Theme & Mobile UI** | Basic light/dark box UI; no quick theme switcher | Redesigned **Jellyfin-inspired dark theme** (`#101010` obsidian surfaces, `#AA5CC3` → `#00A4DC` gradients) with a **1-click Dark/Light toggle** in the header & sidebar (persisted per device) and responsive touch-friendly **mobile browser support** for tabs, dual-pane, storage, and transfers |
 | **Public-Domain Security** | No login rate limiting; minimal HTTP headers; non-`Secure` JS auth cookie | IP-based **brute-force rate limiting & 15-minute lockout** on login, signup, and share passwords (reverse-proxy aware); hardened CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; HTTPS `Secure` auth cookies |
 | **Deployment** | Manual binary packaging for Docker | Multi-stage `Dockerfile.build`, **Docker Swarm** `docker-stack.yml` (`stop-first` BoltDB-safe updates), and automated multi-arch (`amd64`/`arm64`) **GHCR** builds |
 

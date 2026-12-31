@@ -22,7 +22,7 @@ var withHashFile = func(fn handleFunc) handleFunc {
 			return errToStatus(err), err
 		}
 
-		status, err := authenticateShareRequest(r, link)
+		status, err := authenticateShareRequest(w, r, link)
 		if status != 0 || err != nil {
 			return status, err
 		}
@@ -137,7 +137,7 @@ var publicDlHandler = withHashFile(func(w http.ResponseWriter, r *http.Request, 
 	return rawDirHandler(w, r, d, file)
 })
 
-func authenticateShareRequest(r *http.Request, l *share.Link) (int, error) {
+func authenticateShareRequest(w http.ResponseWriter, r *http.Request, l *share.Link) (int, error) {
 	if l.PasswordHash == "" {
 		return 0, nil
 	}
@@ -154,13 +154,19 @@ func authenticateShareRequest(r *http.Request, l *share.Link) (int, error) {
 	if password == "" {
 		return http.StatusUnauthorized, nil
 	}
+	clientIP := clientIPFromRequest(r)
+	if allowed, retryAfter := authLimiter.Check(clientIP); !allowed {
+		return writeRateLimitExceeded(w, retryAfter)
+	}
 	if err := bcrypt.CompareHashAndPassword([]byte(l.PasswordHash), []byte(password)); err != nil {
 		if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
+			authLimiter.RecordFailure(clientIP)
 			return http.StatusUnauthorized, nil
 		}
 		return 0, err
 	}
 
+	authLimiter.RecordSuccess(clientIP)
 	return 0, nil
 }
 

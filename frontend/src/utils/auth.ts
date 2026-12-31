@@ -10,7 +10,8 @@ export function parseToken(token: string) {
   // falsy or malformed jwt will throw InvalidTokenError
   const data = jwtDecode<JwtPayload & { user: IUser }>(token);
 
-  document.cookie = `auth=${token}; Path=/; SameSite=Strict;`;
+  const secureAttr = window.location.protocol === "https:" ? " Secure;" : "";
+  document.cookie = `auth=${token}; Path=/; SameSite=Strict;${secureAttr}`;
 
   localStorage.setItem("jwt", token);
 
@@ -116,7 +117,8 @@ export async function signup(username: string, password: string) {
 }
 
 export function logout(reason?: string) {
-  document.cookie = "auth=; Max-Age=0; Path=/; SameSite=Strict;";
+  const secureAttr = window.location.protocol === "https:" ? " Secure;" : "";
+  document.cookie = `auth=; Max-Age=0; Path=/; SameSite=Strict;${secureAttr}`;
 
   const authStore = useAuthStore();
   authStore.clearUser();

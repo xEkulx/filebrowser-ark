@@ -33,9 +33,10 @@ type User struct {
 	Sorting               files.Sorting `json:"sorting"`
 	Fs                    afero.Fs      `json:"-" yaml:"-"`
 	Rules                 []rules.Rule  `json:"rules"`
-	HideDotfiles          bool          `json:"hideDotfiles"`
-	DateFormat            bool          `json:"dateFormat"`
-	AceEditorTheme        string        `json:"aceEditorTheme"`
+	HideDotfiles           bool          `json:"hideDotfiles"`
+	DateFormat             bool          `json:"dateFormat"`
+	AceEditorTheme         string        `json:"aceEditorTheme"`
+	MaxConcurrentTransfers int           `json:"maxConcurrentTransfers"`
 }
 
 // GetRules implements rules.Provider.

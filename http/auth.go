@@ -35,8 +35,9 @@ type userInfo struct {
 	LockPassword          bool              `json:"lockPassword"`
 	HideDotfiles          bool              `json:"hideDotfiles"`
 	DateFormat            bool              `json:"dateFormat"`
-	Username              string            `json:"username"`
-	AceEditorTheme        string            `json:"aceEditorTheme"`
+	Username               string            `json:"username"`
+	AceEditorTheme         string            `json:"aceEditorTheme"`
+	MaxConcurrentTransfers int               `json:"maxConcurrentTransfers"`
 }
 
 type authToken struct {
@@ -155,6 +156,11 @@ func withAdmin(fn handleFunc) handleFunc {
 
 func loginHandler(tokenExpireTime time.Duration) handleFunc {
 	return func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
+		clientIP := clientIPFromRequest(r)
+		if allowed, retryAfter := authLimiter.Check(clientIP); !allowed {
+			return writeRateLimitExceeded(w, retryAfter)
+		}
+
 		if r.Body != nil {
 			r.Body = http.MaxBytesReader(w, r.Body, maxAuthBodySize)
 		}
@@ -167,11 +173,13 @@ func loginHandler(tokenExpireTime time.Duration) handleFunc {
 		user, err := auther.Auth(r, d.store.Users, d.settings, d.server)
 		switch {
 		case errors.Is(err, os.ErrPermission):
+			authLimiter.RecordFailure(clientIP)
 			return http.StatusForbidden, nil
 		case err != nil:
 			return http.StatusInternalServerError, err
 		}
 
+		authLimiter.RecordSuccess(clientIP)
 		return printToken(w, r, d, user, tokenExpireTime)
 	}
 }
@@ -184,6 +192,11 @@ type signupBody struct {
 var signupHandler = func(w http.ResponseWriter, r *http.Request, d *data) (int, error) {
 	if !d.settings.Signup {
 		return http.StatusMethodNotAllowed, nil
+	}
+
+	clientIP := clientIPFromRequest(r)
+	if allowed, retryAfter := authLimiter.Check(clientIP); !allowed {
+		return writeRateLimitExceeded(w, retryAfter)
 	}
 
 	if r.Body == nil {
@@ -262,8 +275,9 @@ func printToken(w http.ResponseWriter, _ *http.Request, d *data, user *users.Use
 			Commands:              user.Commands,
 			HideDotfiles:          user.HideDotfiles,
 			DateFormat:            user.DateFormat,
-			Username:              user.Username,
-			AceEditorTheme:        user.AceEditorTheme,
+			Username:               user.Username,
+			AceEditorTheme:         user.AceEditorTheme,
+			MaxConcurrentTransfers: user.MaxConcurrentTransfers,
 		},
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(time.Now()),

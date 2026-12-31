@@ -16,9 +16,10 @@ type UserDefaults struct {
 	Sorting               files.Sorting     `json:"sorting"`
 	Perm                  users.Permissions `json:"perm"`
 	Commands              []string          `json:"commands"`
-	HideDotfiles          bool              `json:"hideDotfiles"`
-	DateFormat            bool              `json:"dateFormat"`
-	AceEditorTheme        string            `json:"aceEditorTheme"`
+	HideDotfiles           bool              `json:"hideDotfiles"`
+	DateFormat             bool              `json:"dateFormat"`
+	AceEditorTheme         string            `json:"aceEditorTheme"`
+	MaxConcurrentTransfers int               `json:"maxConcurrentTransfers"`
 }
 
 // Apply applies the default options to a user.
@@ -34,4 +35,5 @@ func (d *UserDefaults) Apply(u *users.User) {
 	u.HideDotfiles = d.HideDotfiles
 	u.DateFormat = d.DateFormat
 	u.AceEditorTheme = d.AceEditorTheme
+	u.MaxConcurrentTransfers = d.MaxConcurrentTransfers
 }

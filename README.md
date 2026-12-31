@@ -1,16 +1,26 @@
 # FileBrowser Ark
 
-A hardened, Jellyfin-themed fork of [File Browser](https://github.com/filebrowser/filebrowser) built as a drop-in replacement for the archived upstream project — with native archive extraction, split-screen dual-pane browsing, folder tabs, a live bottom-right transfer manager, and a server storage/RAM dashboard.
+> [!NOTE]
+> **Personal Project Notice:** FileBrowser Ark is a personal fork created to replace the archived upstream [File Browser](https://github.com/filebrowser/filebrowser) on my own server. You are welcome to use, fork, or adapt it under the Apache 2.0 license, however **issues, support questions, and feature requests will not be answered unless they directly affect the main repository owner's setup.**
 
-## What's New in FileBrowser Ark
+A hardened, Jellyfin-themed continuation of File Browser engineered for modern self-hosted Linux / Docker Swarm servers — adding native archive extraction, split-screen dual-pane browsing, folder tabs, a live bottom-right transfer manager with RAM-safe concurrency limits, and a real-time drive & memory dashboard.
 
-- **Archive Extraction (`.zip`, `.rar`, `.7z`, `.tar*`, `.gz`, `.bz2`, `.xz`, `.zst`)** — Right-click or select any archive and choose **Extract Archive** (extract into a subfolder or custom destination) with built-in Zip-Slip, symlink, and decompression-bomb protection.
-- **Folder Tabs & Split-Screen Dual-Pane** — Open multiple folders in tabs and toggle **Dual Pane** side-by-side (e.g. `Downloads` on the left, destination folder on the right) with one-click **Move Here / Copy Here** between panes.
-- **Bottom-Right Transfer Manager** — Track active, queued, and completed uploads, copies, moves, and extractions with real-time speed, ETA/elapsed time, source → destination paths, and cancel/clear controls.
-- **Configurable Concurrent Transfers** — Control how many transfers run simultaneously (`1–10`, default `1`) in **Profile Settings** to keep server RAM usage predictable.
-- **Storage & Resource Space View** — View all mounted drives (free/used/total space, filesystem type) and live server RAM usage from the **Storage** sidebar page (admin-scoped so host mounts are never exposed to non-admin users).
-- **Jellyfin-Inspired Theme** — Deep obsidian dark UI with Jellyfin purple-to-cyan (`#AA5CC3` → `#00A4DC`) accents, glassmorphic header, and rounded cards (Dark and Light themes remain selectable).
-- **Security Hardening** — Built-in login & share-password brute-force rate limiting (5 failures → 15-minute IP lockout, reverse-proxy aware), hardened HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS, strict CSP), and HTTPS `Secure` auth cookies.
+---
+
+## How FileBrowser Ark Advances Beyond Original File Browser
+
+Upstream File Browser was archived in 2026 and left several usability gaps and security concerns unaddressed. FileBrowser Ark builds directly on top of the codebase while remaining **100% database-compatible** with existing `filebrowser.db` installations:
+
+| Area | Original File Browser (Archived) | FileBrowser Ark |
+| :--- | :--- | :--- |
+| **Archive Extraction** | Download-only archiving; no server-side extraction | Native extraction for `.zip`, `.rar`, `.7z`, `.tar*`, `.gz`, `.bz2`, `.xz`, `.zst` into a subfolder or custom directory, with Zip-Slip, symlink, and decompression-bomb limits |
+| **Multi-Folder Workflow** | Single folder view at a time | **Folder Tabs** bar + **Split-Screen Dual-Pane** toggle with one-click **Move Here / Copy Here** between panes |
+| **Transfer Visibility** | Minimal upload-only bar; copies/moves had no queue UI | Floating bottom-right **Transfer Manager** tracking uploads, copies, moves, and extractions with live speed, ETA/elapsed time, source → destination directory, and cancel/clear controls |
+| **RAM / Concurrency Control** | Hardcoded 5 concurrent uploads | User-configurable **Max Concurrent Transfers (`1–10`, default `1`)** in Profile Settings to prevent RAM spikes on heavy transfers |
+| **Storage & Resource View** | Single-folder disk bar in sidebar | Dedicated **Storage** dashboard listing all mounted drives (free/used/total space, filesystem type) + live server RAM usage (admin-scoped to avoid leaking host mount layout) |
+| **Theme & UI** | Basic light/dark box UI | Redesigned **Jellyfin-inspired dark theme** (`#101010` obsidian surfaces, `#AA5CC3` → `#00A4DC` gradients, glassmorphic header, rounded cards) as default, with Dark & Light still selectable |
+| **Public-Domain Security** | No login rate limiting; minimal HTTP headers; non-`Secure` JS auth cookie | IP-based **brute-force rate limiting & 15-minute lockout** on login, signup, and share passwords (reverse-proxy aware); hardened CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; HTTPS `Secure` auth cookies |
+| **Deployment** | Manual binary packaging for Docker | Multi-stage `Dockerfile.build`, **Docker Swarm** `docker-stack.yml` (`stop-first` BoltDB-safe updates), and automated multi-arch (`amd64`/`arm64`) **GHCR** builds |
 
 ---
 
@@ -60,38 +70,9 @@ By default, [compose.yaml](compose.yaml) binds to `127.0.0.1:8080` so you can sa
 
 FileBrowser Ark is **100% database- and config-compatible** with upstream File Browser (`filebrowser.db` and `settings.json`). All existing users, passwords, scopes, rules, and shares carry over automatically.
 
-### 1. Back up your existing database (recommended)
-
-```bash
-cp /path/to/your/database/filebrowser.db /path/to/your/database/filebrowser.db.bak
-```
-
-### 2. Clone FileBrowser Ark on your server
-
-```bash
-git clone https://github.com/xEkulx/filebrowser-ark.git
-cd filebrowser-ark
-```
-
-### 3. Point `compose.yaml` at your existing volumes
-
-Edit [compose.yaml](compose.yaml) and update the `volumes:` paths (and `UID`/`GID` if needed) to match your old FileBrowser container:
-
-```yaml
-    volumes:
-      - /path/to/your/files:/srv
-      - /path/to/your/database:/database
-      - /path/to/your/config:/config
-```
-
-### 4. Stop the old container and start FileBrowser Ark
-
-```bash
-docker stop <old-filebrowser-container-name>
-docker compose up -d --build
-```
-
-Your existing login, users, permissions, and files will be intact immediately — with the new Jellyfin UI, archive extraction, dual-pane view, transfer manager, and storage dashboard enabled.
+1. Back up `/path/to/your/database/filebrowser.db`.
+2. Point your stack or `compose.yaml` volumes (`/srv`, `/database`, `/config`) at your existing host directories.
+3. Replace the container with `ghcr.io/xekulx/filebrowser-ark:latest` (or build from `Dockerfile.build`).
 
 ---
 

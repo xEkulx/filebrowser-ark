@@ -1,12 +1,16 @@
 import { defineStore } from "pinia";
+import { useAuthStore } from "./auth";
 import { useFileStore } from "./file";
 import { files as api } from "@/api";
 import buttons from "@/utils/buttons";
 import { computed, inject, markRaw, ref } from "vue";
 import * as tus from "@/api/tus";
 
-// TODO: make this into a user setting
-const UPLOADS_LIMIT = 5;
+const getUploadsLimit = () => {
+  const authStore = useAuthStore();
+  const val = authStore.user?.maxConcurrentTransfers ?? 1;
+  return Math.max(1, Math.min(10, val || 1));
+};
 
 const beforeUnload = (event: Event) => {
   event.preventDefault();
@@ -91,7 +95,8 @@ export const useUploadStore = defineStore("upload", () => {
   const hasPendingUploads = () =>
     allUploads.value.length > lastUpload.value + 1;
 
-  const isActiveUploadsOnLimit = () => activeUploads.value.size < UPLOADS_LIMIT;
+  const isActiveUploadsOnLimit = () =>
+    activeUploads.value.size < getUploadsLimit();
 
   const processUploads = async () => {
     if (!hasActiveUploads() && !hasPendingUploads()) {
@@ -184,7 +189,9 @@ export const useUploadStore = defineStore("upload", () => {
 
   return {
     // STATE
+    allUploads,
     activeUploads,
+    lastUpload,
     totalBytes,
     sentBytes,
 

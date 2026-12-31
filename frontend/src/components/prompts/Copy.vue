@@ -58,9 +58,9 @@ import { mapActions, mapState, mapWritableState } from "pinia";
 import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
 import { useAuthStore } from "@/stores/auth";
+import { useTransferStore } from "@/stores/transfers";
 import FileList from "./FileList.vue";
 import { files as api } from "@/api";
-import buttons from "@/utils/buttons";
 import * as upload from "@/utils/upload";
 import { removePrefix } from "@/api/utils";
 
@@ -100,27 +100,28 @@ export default {
       }
 
       const action = async (overwrite, rename) => {
-        buttons.loading("copy");
+        const transferStore = useTransferStore();
+        const sourceDir = this.$route.path;
+        const destDir = this.dest;
+        this.closeHovers();
 
-        await api
-          .copy(items, overwrite, rename)
-          .then(() => {
-            buttons.success("copy");
-            this.preselect = removePrefix(items[0].to);
-
-            if (this.$route.path === this.dest) {
-              this.reload = true;
-
-              return;
-            }
-
-            if (this.user.redirectAfterCopyMove)
-              this.$router.push({ path: this.dest });
-          })
-          .catch((e) => {
-            buttons.done("copy");
-            this.$showError(e);
+        for (const item of items) {
+          transferStore.enqueue({
+            kind: "copy",
+            name: item.name,
+            sourceDir,
+            destDir,
+            totalBytes: item.size || 0,
+            run: async () => {
+              await api.copy([item], overwrite, rename);
+              this.preselect = removePrefix(item.to);
+            },
           });
+        }
+
+        if (this.user.redirectAfterCopyMove && this.$route.path !== destDir) {
+          this.$router.push({ path: destDir });
+        }
       };
 
       const conflict = await upload.checkConflict(items, this.dest, true);

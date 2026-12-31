@@ -39,6 +39,19 @@
             v-model:aceEditorTheme="aceEditorTheme"
             id="aceTheme"
           ></AceEditorTheme>
+
+          <h3>Max Concurrent Transfers</h3>
+          <p class="small">
+            Controls how many uploads, copies, moves, or extractions run simultaneously (1–10). Keep at 1 to minimize server RAM usage.
+          </p>
+          <input
+            class="input input--block"
+            type="number"
+            min="1"
+            max="10"
+            v-model.number="maxConcurrentTransfers"
+            name="maxConcurrentTransfers"
+          />
         </div>
 
         <div class="card-action">
@@ -128,6 +141,7 @@ const redirectAfterCopyMove = ref<boolean>(false);
 const dateFormat = ref<boolean>(false);
 const locale = ref<string>("");
 const aceEditorTheme = ref<string>("");
+const maxConcurrentTransfers = ref<number>(1);
 
 const passwordClass = computed(() => {
   const baseClass = "input input--block";
@@ -152,6 +166,10 @@ onMounted(async () => {
   redirectAfterCopyMove.value = authStore.user.redirectAfterCopyMove;
   dateFormat.value = authStore.user.dateFormat;
   aceEditorTheme.value = authStore.user.aceEditorTheme;
+  maxConcurrentTransfers.value = Math.max(
+    1,
+    Math.min(10, authStore.user.maxConcurrentTransfers ?? 1)
+  );
   layoutStore.loading = false;
   isCurrentPasswordRequired.value = authMethod == "json";
 
@@ -200,6 +218,10 @@ const updateSettings = async (event: Event) => {
       redirectAfterCopyMove: redirectAfterCopyMove.value,
       dateFormat: dateFormat.value,
       aceEditorTheme: aceEditorTheme.value,
+      maxConcurrentTransfers: Math.max(
+        1,
+        Math.min(10, Number(maxConcurrentTransfers.value) || 1)
+      ),
     };
 
     await api.update(data, [
@@ -209,6 +231,7 @@ const updateSettings = async (event: Event) => {
       "redirectAfterCopyMove",
       "dateFormat",
       "aceEditorTheme",
+      "maxConcurrentTransfers",
     ]);
     authStore.updateUser(data);
     $showSuccess(t("settings.settingsUpdated"));

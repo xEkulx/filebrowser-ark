@@ -60,9 +60,9 @@ import { mapActions, mapState, mapWritableState } from "pinia";
 import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
 import { useAuthStore } from "@/stores/auth";
+import { useTransferStore } from "@/stores/transfers";
 import FileList from "./FileList.vue";
 import { files as api } from "@/api";
-import buttons from "@/utils/buttons";
 import * as upload from "@/utils/upload";
 import { removePrefix } from "@/api/utils";
 
@@ -106,21 +106,28 @@ export default {
       }
 
       const action = async (overwrite, rename) => {
-        buttons.loading("move");
+        const transferStore = useTransferStore();
+        const sourceDir = this.$route.path;
+        const destDir = this.dest;
+        this.closeHovers();
 
-        await api
-          .move(items, overwrite, rename)
-          .then(() => {
-            buttons.success("move");
-            this.preselect = removePrefix(items[0].to);
-            if (this.user.redirectAfterCopyMove)
-              this.$router.push({ path: this.dest });
-            else this.reload = true;
-          })
-          .catch((e) => {
-            buttons.done("move");
-            this.$showError(e);
+        for (const item of items) {
+          transferStore.enqueue({
+            kind: "move",
+            name: item.name,
+            sourceDir,
+            destDir,
+            totalBytes: item.size || 0,
+            run: async () => {
+              await api.move([item], overwrite, rename);
+              this.preselect = removePrefix(item.to);
+            },
           });
+        }
+
+        if (this.user.redirectAfterCopyMove && this.$route.path !== destDir) {
+          this.$router.push({ path: destDir });
+        }
       };
 
       const conflict = await upload.checkConflict(items, this.dest, true);

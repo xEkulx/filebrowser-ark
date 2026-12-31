@@ -15,6 +15,7 @@ interface IUser {
   viewMode: ViewModeType;
   sorting?: Sorting;
   aceEditorTheme: string;
+  maxConcurrentTransfers?: number;
 }
 
 type ViewModeType = "list" | "mosaic" | "mosaic gallery";
@@ -66,4 +67,4 @@ interface IRegexp {
   raw: string;
 }
 
-type UserTheme = "light" | "dark" | "";
+type UserTheme = "light" | "dark" | "jellyfin" | "";

@@ -248,3 +248,63 @@ export async function usage(url: string, signal: AbortSignal) {
     throw e;
   }
 }
+
+export interface ExtractOptions {
+  destination?: string;
+  createSubfolder?: boolean;
+  overwrite?: boolean;
+}
+
+export interface ExtractResult {
+  destination: string;
+  filesExtracted: number;
+  bytesExtracted: number;
+  skipped: number;
+}
+
+export async function extract(
+  url: string,
+  options: ExtractOptions = {},
+  signal?: AbortSignal
+): Promise<ExtractResult> {
+  url = removePrefix(url);
+  const res = await fetchURL(`/api/extract${url}`, {
+    method: "POST",
+    signal,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(options),
+  });
+  return (await res.json()) as ExtractResult;
+}
+
+export interface DriveInfo {
+  device: string;
+  mountpoint: string;
+  fstype: string;
+  total: number;
+  used: number;
+  free: number;
+  usedPercent: number;
+}
+
+export interface MemoryInfo {
+  total: number;
+  used: number;
+  available: number;
+  usedPercent: number;
+}
+
+export interface StorageOverview {
+  drives: DriveInfo[];
+  memory?: MemoryInfo;
+  isAdmin: boolean;
+}
+
+export async function storageOverview(
+  signal?: AbortSignal
+): Promise<StorageOverview> {
+  const res = await fetchURL(`/api/storage`, { signal });
+  return (await res.json()) as StorageOverview;
+}

@@ -1,0 +1,61 @@
+# Docker Swarm Stack file for FileBrowser Ark
+# Deploy with: docker stack deploy -c docker-stack.yml filebrowser
+#
+# NOTE: Docker Swarm ignores `build:` and `container_name:`.
+# Pushing this repo to GitHub automatically publishes:
+#   ghcr.io/xekulx/filebrowser-ark:latest
+# (Or build on your Swarm node with: docker build -f Dockerfile.build -t ghcr.io/xekulx/filebrowser-ark:latest .)
+
+services:
+  filebrowser:
+    image: ghcr.io/xekulx/filebrowser-ark:latest
+    environment:
+      - UID=1000
+      - GID=1000
+    ports:
+      # Change or remove if routing strictly through an overlay reverse proxy (Traefik/Nginx/Caddy)
+      - target: 80
+        published: 8080
+        protocol: tcp
+        mode: host
+    volumes:
+      # Point these at your existing FileBrowser paths to migrate with ZERO data loss
+      - /path/to/your/files:/srv
+      - /path/to/your/database:/database
+      - /path/to/your/config:/config
+    networks:
+      - filebrowser_net
+    deploy:
+      mode: replicated
+      # IMPORTANT: Keep replicas at 1 because BoltDB (filebrowser.db) requires exclusive file locking
+      replicas: 1
+      # Pin to the node that holds your host bind mounts (uncomment & set node hostname if multi-node)
+      # placement:
+      #   constraints:
+      #     - node.hostname == your-server-hostname
+      update_config:
+        # IMPORTANT: stop-first ensures the old container releases the BoltDB lock before the new one starts
+        order: stop-first
+        parallelism: 1
+        delay: 5s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 5
+      resources:
+        limits:
+          # Adjust based on your Max Concurrent Transfers setting
+          memory: 1G
+      # Optional Traefik v2/v3 labels (uncomment and attach your Traefik overlay network):
+      # labels:
+      #   - "traefik.enable=true"
+      #   - "traefik.http.routers.filebrowser.rule=Host(`files.yourdomain.com`)"
+      #   - "traefik.http.routers.filebrowser.entrypoints=websecure"
+      #   - "traefik.http.routers.filebrowser.tls.certresolver=letsencrypt"
+      #   - "traefik.http.services.filebrowser.loadbalancer.server.port=80"
+
+networks:
+  filebrowser_net:
+    driver: overlay
+    attachable: true

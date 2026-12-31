@@ -8,13 +8,15 @@ COPY frontend/ ./
 RUN pnpm run build
 
 ## Stage 2: Build Go Backend (with embedded frontend dist)
-FROM golang:1.25-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS backend-builder
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . ./
 COPY --from=frontend-builder /src/frontend/dist ./frontend/dist
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /filebrowser .
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags="-s -w" -o /filebrowser .
 
 ## Stage 3: Fetch runtime dependencies
 FROM alpine:3.23 AS fetcher

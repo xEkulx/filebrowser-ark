@@ -14,9 +14,37 @@ A hardened, Jellyfin-themed fork of [File Browser](https://github.com/filebrowse
 
 ---
 
-## Quick Start (Docker Compose)
+## Quick Start
 
-Copy and run on your Linux server:
+### Option A: Docker Swarm (`docker stack deploy`)
+
+Pushing this repo to GitHub automatically builds and publishes a multi-arch image (`linux/amd64` + `linux/arm64`) to GitHub Container Registry via [docker-publish.yml](.github/workflows/docker-publish.yml):
+
+```text
+ghcr.io/xekulx/filebrowser-ark:latest
+```
+
+To replace your old archived `filebrowser/filebrowser` service in an existing Swarm stack **without losing any data**:
+
+1. **Back up** your existing database first:
+   ```bash
+   cp /path/to/your/database/filebrowser.db /path/to/your/database/filebrowser.db.bak
+   ```
+2. **Swap the image** in your stack file (or use [docker-stack.yml](docker-stack.yml)) from `filebrowser/filebrowser:latest` to:
+   ```yaml
+   image: ghcr.io/xekulx/filebrowser-ark:latest
+   ```
+3. Ensure your stack service keeps:
+   - `replicas: 1` and `update_config.order: stop-first` (so the old container releases the `filebrowser.db` BoltDB lock cleanly before the new container starts).
+   - Your existing `/srv`, `/database`, and `/config` volume mounts untouched.
+4. **Redeploy the stack**:
+   ```bash
+   docker stack deploy -c docker-stack.yml filebrowser
+   ```
+
+> **Note for private GitHub repos:** Make the GHCR package public under GitHub → Packages → Package settings, or run `docker login ghcr.io` on your Swarm manager and deploy with `docker stack deploy --with-registry-auth -c docker-stack.yml filebrowser`.
+
+### Option B: Docker Compose (Single Host)
 
 ```bash
 git clone https://github.com/xEkulx/filebrowser-ark.git

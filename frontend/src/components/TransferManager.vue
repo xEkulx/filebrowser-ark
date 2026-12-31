@@ -742,4 +742,23 @@ function formatElapsed(task: TransferTask): string {
     transform: translateX(260%);
   }
 }
+
+@media (max-width: 736px) {
+  .transfer-manager {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+  }
+
+  .tm-body {
+    max-height: 40vh;
+  }
+
+  .tm-icon-btn {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
 </style>

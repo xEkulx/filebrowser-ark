@@ -470,4 +470,19 @@ onUnmounted(() => {
   gap: 0.6rem;
   color: var(--red);
 }
+
+@media (max-width: 736px) {
+  .storage-container {
+    padding: 1rem 0.9rem 5rem;
+  }
+
+  .storage-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .summary-grid,
+  .drives-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

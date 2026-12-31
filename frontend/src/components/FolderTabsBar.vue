@@ -101,6 +101,7 @@ function toggleSplitView() {
   align-items: center;
   gap: 0.35rem;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
   min-width: 0;
   scrollbar-width: thin;
@@ -225,5 +226,19 @@ function toggleSplitView() {
 
 .split-toggle-btn .material-icons {
   font-size: 1rem;
+}
+
+@media (max-width: 520px) {
+  .folder-tabs-bar {
+    padding: 0.35rem 0.5rem;
+  }
+
+  .split-toggle-btn span {
+    display: none;
+  }
+
+  .split-toggle-btn {
+    padding: 0.35rem 0.5rem;
+  }
 }
 </style>

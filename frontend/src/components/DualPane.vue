@@ -132,9 +132,18 @@
             {{ itemIcon(item) }}
           </i>
           <span class="dp-item-name" :title="item.name">{{ item.name }}</span>
-          <span class="dp-item-size">
-            {{ item.isDir ? "" : formatBytes(item.size) }}
+          <span v-if="!item.isDir" class="dp-item-size">
+            {{ formatBytes(item.size) }}
           </span>
+          <button
+            v-if="item.isDir"
+            class="dp-open-btn"
+            @click.stop="openItem(item)"
+            title="Open folder"
+            aria-label="Open folder"
+          >
+            <i class="material-icons">chevron_right</i>
+          </button>
         </div>
       </div>
     </div>
@@ -558,5 +567,50 @@ onUnmounted(() => {
   font-size: 0.76rem;
   color: var(--textPrimary);
   flex-shrink: 0;
+}
+
+.dp-open-btn {
+  background: transparent;
+  border: 0;
+  color: var(--textPrimary);
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dp-open-btn:hover {
+  background: var(--hover);
+  color: var(--textSecondary);
+}
+
+.dp-open-btn .material-icons {
+  font-size: 1.2rem;
+}
+
+@media (max-width: 960px) {
+  .dual-pane {
+    position: static;
+    height: 55vh;
+    min-height: 280px;
+    border-left: 0;
+    border-top: 2px solid var(--divider);
+    border-radius: 10px;
+    margin-top: 0.75rem;
+  }
+
+  .dp-item {
+    min-height: 44px;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .dp-icon-btn,
+  .dp-open-btn {
+    min-width: 36px;
+    min-height: 36px;
+  }
 }
 </style>

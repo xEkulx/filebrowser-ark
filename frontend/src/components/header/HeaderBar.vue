@@ -19,6 +19,13 @@
     </div>
 
     <Action
+      id="theme-toggle-button"
+      :icon="darkActive ? 'light_mode' : 'dark_mode'"
+      :label="darkActive ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      @action="toggleTheme"
+    />
+
+    <Action
       v-if="ifActionsSlot"
       id="more"
       icon="more_vert"
@@ -38,6 +45,7 @@
 import { useLayoutStore } from "@/stores/layout";
 
 import { logoURL } from "@/utils/constants";
+import { currentTheme, toggleTheme } from "@/utils/theme";
 
 import Action from "@/components/header/Action.vue";
 import { computed, useSlots } from "vue";
@@ -54,6 +62,9 @@ const slots = useSlots();
 const { t } = useI18n();
 
 const ifActionsSlot = computed(() => (slots.actions ? true : false));
+const darkActive = computed(
+  () => currentTheme.value === "jellyfin" || currentTheme.value === "dark"
+);
 </script>
 
 <style></style>

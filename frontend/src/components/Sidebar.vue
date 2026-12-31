@@ -60,6 +60,16 @@
         </button>
       </div>
       <button
+        class="action"
+        @click="switchTheme"
+        :aria-label="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      >
+        <i class="material-icons">{{ isDark ? "light_mode" : "dark_mode" }}</i>
+        <span>{{ isDark ? "Light Mode" : "Dark Mode" }}</span>
+      </button>
+
+      <button
         v-if="canLogout"
         @click="logout"
         class="action"
@@ -132,6 +142,7 @@ import { useFileStore } from "@/stores/file";
 import { useLayoutStore } from "@/stores/layout";
 
 import * as auth from "@/utils/auth";
+import { currentTheme, toggleTheme } from "@/utils/theme";
 import {
   version,
   signup,
@@ -171,6 +182,9 @@ export default {
     disableExternal: () => disableExternal,
     disableUsedPercentage: () => disableUsedPercentage,
     canLogout: () => !noAuth && (loginPage || logoutPage !== "/login"),
+    isDark() {
+      return currentTheme.value === "jellyfin" || currentTheme.value === "dark";
+    },
   },
   methods: {
     ...mapActions(useLayoutStore, ["closeHovers", "showHover"]),
@@ -205,6 +219,9 @@ export default {
     toStorage() {
       this.$router.push({ path: "/storage" });
       this.closeHovers();
+    },
+    switchTheme() {
+      toggleTheme();
     },
     toAccountSettings() {
       this.$router.push({ path: "/settings/profile" });
